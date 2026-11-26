@@ -61,8 +61,13 @@ function SchedulePage() {
 
                 <div className="buttons">
                     <button onClick={() => dispatch(logout())}>Выйти из аккаунта</button>
-                    {userdata.user_data_login.includes("manager") ? <div className="buttons">
-                        <button onClick={() => navigate('/records')}>Посмотреть записи</button><br/>
+                    {!userdata.user_data_login.includes("manager") || !userdata.user_data_login.includes("admin") ? <div className="buttons">
+                        <button onClick={() => navigate('/myrecorders')}>Посмотреть мои записи</button>
+                    </div> : <div></div>}
+                    {userdata.user_data_login.includes("manager") || userdata.user_data_login.includes("admin") ? <div className="buttons">
+                        <button onClick={() => navigate('/records')}>Посмотреть записи</button>
+                    </div> : <div></div>}
+                    {userdata.user_data_login.includes("admin") ? <div className="buttons">
                         <button onClick={() => navigate('/workouts')}>Добавить тренировку</button>
                     </div> : <div></div>}
                 </div>
@@ -75,7 +80,7 @@ function SchedulePage() {
                     <p>Тренер - {d.user_data_last_name} {d.user_data_name} {d.user_data_surname}, {d.hall_name} </p>
                     <p>Занятие будет проходить {d.schedule_date_time.split(' ')[0]} в {d.schedule_date_time.replace(/\s+/g, ' ').split(' ')[1]}, по времени {d.schedule_minutes} минут</p>
                     <br/><p>Цена: <b>{d.schedule_price}</b></p>
-                    {userdata?.user_data_login?.includes('manager') || !userdata ? <div></div> :<button onClick={() => record(d.id_schedule, userdata.id_user_data)}>Записаться</button>}
+                    {userdata?.user_data_login?.includes('manager') || userdata?.user_data_login?.includes("admin") || !userdata ? <div></div> :<button onClick={() => record(d.id_schedule, userdata.id_user_data)}>Записаться</button>}
                 </div>
             ))}
         </div>

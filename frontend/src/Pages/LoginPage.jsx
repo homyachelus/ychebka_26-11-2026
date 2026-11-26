@@ -53,11 +53,11 @@ function LoginPage() {
 
     return (
         <div>
-            <h1>Регистрация</h1>
+            
             <button onClick={() => setTab(true)}>Регистрация</button>
             <button onClick={() => setTab(false)}>Вход в аккаунт</button>
             {tab ? <div>
-
+                <h1>Регистрация</h1>
                 <input value={newNum} onChange={(e) => setNewNum(e.target.value)} placeholder="Номер телефона"/> <br/>
                 <input value={newLogin} onChange={(e) => setNewLogin(e.target.value)} placeholder="Ваш логин"/> <br/><br/>
 

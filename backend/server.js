@@ -122,6 +122,7 @@ app.get("/getrecorders", async(req, res) => {
             SELECT 
                 r.id_recording,
                 sh.schedule_id_direction,
+                r.recording_id_login,
                 u.user_data_last_name,
                 u.user_data_name,
                 r.recording_date,
@@ -196,7 +197,57 @@ app.get('/gethall', async (req, res) => {
     }
 })
 
+app.put('/updatestatus', async(req,res) => {
+    try{
+        const {id_recording} = req.body;
+        const status_num_ = await connection.query('SELECT recording_id_status FROM recording where id_recording = ?', [id_recording])
+        console.log(status_num_[0][0].recording_id_status)
+        let status_num = status_num_[0][0].recording_id_status;
+        if (status_num == 2) {
+            status_num = 1
+            console.log(status_num)
+        } else {
+            status_num = 2
+            console.log(status_num)
+        }
+        await connection.query('update recording set recording_id_status = ? where id_recording = ?', [status_num, id_recording])
+        
+        return res.status(200).json('успешно изменилось')
+    } catch(error) {
+        res.status(500).json('ошибка в sttaus: ', error)
+        console.log('ошибка в status: ', error)
+    }
+})
 
+app.post("/getmyrecorders", async(req, res) => {
+    try{
+        const {recording_id_login} = req.body
+        const [result] = await connection.query(`
+            SELECT 
+                r.id_recording,
+                sh.schedule_id_direction,
+                r.recording_id_login,
+                u.user_data_last_name,
+                u.user_data_name,
+                r.recording_date,
+                s.recording_status_name,
+                d.direction_name
+            FROM recording r
+            join schedule sh on r.recording_id_workout = sh.id_schedule
+            join user_data u on r.recording_id_login = u.id_user_data
+            join recording_status s on r.recording_id_status = s.id_recording_status
+            join direction d on sh.schedule_id_direction = d.id_direction
+            where r.recording_id_login = ?
+            `, [recording_id_login])
+        if(result.length == 0) {
+            return res.status(500).json("записей нет")
+        }
+        return res.status(200).json(result);
+    } catch(error) {
+        res.status(500).json(error)
+        console.log("ошибка в записяъ :",error)
+    } 
+})
 
 const PORT = 3000
 app.listen(PORT, () => {

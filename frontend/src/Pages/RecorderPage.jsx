@@ -25,6 +25,19 @@ function RecorderPage() {
         getRecorders();
     }, [])
 
+    async function changeStatus(id_recording) {
+        try{
+            await fetch('http://localhost:3000/updatestatus', {
+                method: 'PUT',
+                body: JSON.stringify({id_recording}),
+                headers: {'Content-type': 'application/json'}
+            })
+            getRecorders()
+        } catch(error) {
+            console.log(error)
+        }
+    }
+
     return (
         <div>
             <h1>Записи на тренировки</h1>
@@ -35,13 +48,13 @@ function RecorderPage() {
             <button onClick={() => navigate('/')}>Обратно</button>
             {recorders.map((rec) => (
                 <div key={rec.id_recording} className="record">
-                    <h3>{rec.direction_name}</h3>
-                    <h4>{rec.user_data_last_name} {rec.user_data_name}</h4>
-                    <p>Записан(а) на {rec.recording_date.split("T")[0]}</p>
+                    <h3>{rec.user_data_last_name} {rec.user_data_name}</h3>
+                    <p>Записан(а) на "{rec.direction_name}" {rec.recording_date.split("T")[0]}</p>
 
                     {rec.recording_status_name == "Отменена" ? <div>
                         <b>Запись ОТМЕНЕНА</b>
-                    </div> : <div></div>}
+                        <button onClick={() => changeStatus(rec.id_recording)}>Изменить</button>
+                    </div> : <button onClick={() => changeStatus(rec.id_recording)}>Отменить запись</button>}
                 </div>
             ))}
 

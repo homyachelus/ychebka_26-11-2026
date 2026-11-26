@@ -13,6 +13,10 @@
     padding: 10px;
 }
 
+.record h4 {
+    font-weight: 400;
+}
+
 .trains p {
     color: black;
     margin: 5px;
